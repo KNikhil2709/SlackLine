@@ -31,4 +31,16 @@ api.addRoutes({
   integration: new HttpLambdaIntegration("CreateTripIntegration", createTrip),
 });
 
+const trip = new NodejsFunction(stack, "Trip", {
+  entry: "services/api/trip.ts",
+  runtime: Runtime.NODEJS_22_X,
+  environment: { TABLE_NAME: table.tableName },
+});
+table.grantReadWriteData(trip);
+api.addRoutes({
+  path: "/trips/{id}",
+  methods: [HttpMethod.GET, HttpMethod.DELETE],
+  integration: new HttpLambdaIntegration("TripIntegration", trip),
+});
+
 new CfnOutput(stack, "ApiUrl", { value: api.apiEndpoint });
