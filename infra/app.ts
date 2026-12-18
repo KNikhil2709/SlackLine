@@ -1,8 +1,9 @@
-import { App, CfnOutput, RemovalPolicy, Stack } from "aws-cdk-lib";
+import { App, CfnOutput, Duration, RemovalPolicy, Stack } from "aws-cdk-lib";
 import { HttpApi, HttpMethod } from "aws-cdk-lib/aws-apigatewayv2";
 import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
 import { AttributeType, BillingMode, StreamViewType, Table } from "aws-cdk-lib/aws-dynamodb";
-import { Runtime } from "aws-cdk-lib/aws-lambda";
+import { DynamoEventSource } from "aws-cdk-lib/aws-lambda-event-sources";
+import { FilterCriteria, FilterRule, Runtime, StartingPosition } from "aws-cdk-lib/aws-lambda";
 import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
 
 const app = new App();
@@ -23,6 +24,23 @@ const createTrip = new NodejsFunction(stack, "CreateTrip", {
   environment: { TABLE_NAME: table.tableName },
 });
 table.grantWriteData(createTrip);
+
+const assessRisk = new NodejsFunction(stack, "AssessRisk", {
+  entry: "services/risk/handler.ts",
+  runtime: Runtime.NODEJS_22_X,
+  environment: { TABLE_NAME: table.tableName },
+  timeout: Duration.seconds(30),
+});
+table.grant(assessRisk, "dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:ConditionCheckItem");
+assessRisk.addEventSource(new DynamoEventSource(table, {
+  startingPosition: StartingPosition.TRIM_HORIZON,
+  filters: [FilterCriteria.filter({
+    dynamodb: { NewImage: { sk: { S: FilterRule.isEqual("STATUS") } } },
+  })],
+  batchSize: 10,
+  bisectBatchOnError: true,
+  retryAttempts: 5,
+}));
 
 const api = new HttpApi(stack, "Api");
 api.addRoutes({

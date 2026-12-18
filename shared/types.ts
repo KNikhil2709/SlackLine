@@ -22,3 +22,21 @@ export type RiskEvent = {
   slackMinutes: number | null;
   nextService: { trainNo: string; departs: string } | null;
 };
+
+// Person 1 writes one complete snapshot per poll, including on a feed timeout.
+export type Service = {
+  trainNo: string;
+  from: string;
+  to: string;
+  departs: string; // best available departure, ISO timestamp with timezone
+  platform: string | null;
+  cancelled?: boolean;
+  departedAt?: string; // confirmed departure only
+};
+
+export type ConnectionStatus = {
+  checkedAt: string; // poll time, advances even if lastUpdated does not
+  incoming: TrainStatus & { arrivedAt?: string }; // confirmed arrival only
+  connection: Service;
+  alternatives: Service[];
+};
