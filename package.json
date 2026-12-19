@@ -5,6 +5,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "demo:risk": "node --import tsx test/demo.ts",
     "synth": "cdk synth",
     "deploy": "cdk deploy"
   },
