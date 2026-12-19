@@ -8,5 +8,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["shared", "services", "infra", "test"]
+  "include": ["shared", "services", "infra", "test", "scripts"]
 }
