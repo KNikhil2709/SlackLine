@@ -12,11 +12,19 @@ import { Queue } from "aws-cdk-lib/aws-sqs";
 export function addNotify(stack: Stack, table: Table, createTrip: NodejsFunction) {
   const topic = new Topic(stack, "Alerts", { displayName: "SlackLine alerts" });
 
+  // `-c sender=you@example.com` switches alerts to branded HTML email through Amazon SES.
+  // The sender address must be verified in SES. Without it, alerts go through SNS as plain text.
+  const sender = stack.node.tryGetContext("sender") as string | undefined;
+  const webUrl = stack.node.tryGetContext("webUrl") as string | undefined;
+
   const notify = new NodejsFunction(stack, "Notify", {
     entry: "services/notify/handler.ts",
     runtime: Runtime.NODEJS_22_X,
     timeout: Duration.seconds(30),
-    environment: { TABLE_NAME: table.tableName, TOPIC_ARN: topic.topicArn },
+    environment: {
+      TABLE_NAME: table.tableName, TOPIC_ARN: topic.topicArn,
+      ...(sender ? { SENDER_EMAIL: sender } : {}), ...(webUrl ? { WEB_URL: webUrl } : {}),
+    },
   });
   table.grantReadWriteData(notify);
   topic.grantPublish(notify);
@@ -44,5 +52,11 @@ export function addNotify(stack: Stack, table: Table, createTrip: NodejsFunction
   // createTrip subscribes the traveller's email to the topic
   createTrip.addEnvironment("TOPIC_ARN", topic.topicArn);
   createTrip.addToRolePolicy(new PolicyStatement({ actions: ["sns:Subscribe"], resources: [topic.topicArn] }));
+  if (sender) {
+    const identities = `arn:aws:ses:${stack.region}:${stack.account}:identity/*`;
+    createTrip.addEnvironment("SENDER_EMAIL", sender);
+    createTrip.addToRolePolicy(new PolicyStatement({ actions: ["ses:CreateEmailIdentity", "ses:GetEmailIdentity"], resources: [identities] }));
+    notify.addToRolePolicy(new PolicyStatement({ actions: ["ses:SendEmail"], resources: [identities] }));
+  }
   return { topic, notify };
 }
