@@ -5,6 +5,7 @@ import { AttributeType, BillingMode, StreamViewType, Table } from "aws-cdk-lib/a
 import { DynamoEventSource } from "aws-cdk-lib/aws-lambda-event-sources";
 import { FilterCriteria, FilterRule, Runtime, StartingPosition } from "aws-cdk-lib/aws-lambda";
 import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
+import { addNotify } from "./notify.js";
 import { addTrainData } from "./trainData.js";
 
 const app = new App();
@@ -46,6 +47,7 @@ assessRisk.addEventSource(new DynamoEventSource(table, {
 }));
 
 addTrainData(stack, table); // Person 1: train data
+addNotify(stack, table, createTrip); // Person 3: alerts
 
 const api = new HttpApi(stack, "Api");
 api.addRoutes({

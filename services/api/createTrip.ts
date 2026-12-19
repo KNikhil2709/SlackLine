@@ -1,3 +1,4 @@
+import { SNSClient, SubscribeCommand } from "@aws-sdk/client-sns";
 import { createHash, randomUUID } from "node:crypto";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, PutCommand } from "@aws-sdk/lib-dynamodb";
@@ -5,6 +6,7 @@ import type { APIGatewayProxyEventV2, APIGatewayProxyStructuredResultV2 } from "
 import type { Trip } from "../../shared/types.js";
 import { validateTrip } from "./validate.js";
 
+const sns = new SNSClient({});
 const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 
 const reply = (statusCode: number, body: unknown): APIGatewayProxyStructuredResultV2 => ({
@@ -43,5 +45,20 @@ export async function handler(event: APIGatewayProxyEventV2) {
     ConditionExpression: "attribute_not_exists(pk)",
   }));
 
-  return reply(201, { tripId: trip.tripId });
+  // One subscription per email address, filtered to that person's alerts. They must click the
+  // confirmation email from AWS before anything is delivered. Repeat calls are harmless.
+  let emailSubscribed = true;
+  try {
+    await sns.send(new SubscribeCommand({
+      TopicArn: process.env.TOPIC_ARN,
+      Protocol: "email",
+      Endpoint: email,
+      Attributes: { FilterPolicy: JSON.stringify({ userId: [trip.userId] }) },
+    }));
+  } catch (e) {
+    console.error("subscribe failed", e);
+    emailSubscribed = false;
+  }
+
+  return reply(201, { tripId: trip.tripId, emailSubscribed, confirmEmailRequired: true });
 }
