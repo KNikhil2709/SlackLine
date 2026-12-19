@@ -1,0 +1,54 @@
+{
+  "name": "fog-ndls",
+  "about": "Winter fog at New Delhi. 12951 from Mumbai Central runs late into NDLS; 12004 to Lucknow leaves 18:30. Train numbers and stations are real; timings are illustrative, not the official timetable. Times are IST in the same text formats Indian running-status feeds use.",
+  "base": "2026-12-20T18:00:00+05:30",
+  "starts": { "12951": "2026-12-19" },
+  "route": { "from": "NDLS", "to": "LKO", "services": ["12004", "12230", "12430"] },
+  "trip": { "date": "2026-12-20", "legs": [
+    { "trainNo": "12951", "from": "MMCT", "to": "NDLS" },
+    { "trainNo": "12004", "from": "NDLS", "to": "LKO" }
+  ] },
+  "frames": [
+    { "minute": 0, "runs": {
+      "12951": { "status": "Running", "lastUpdated": "20-Dec-2026 17:59", "stops": [
+        { "station": "Mumbai Central (MMCT)", "day": 1, "schDep": "17:00", "actDep": "17:02", "delay": "2 min", "platform": "3" },
+        { "station": "Kota Jn (KOTA)", "day": 2, "schArr": "13:05", "schDep": "13:10", "actArr": "13:09", "actDep": "13:14", "delay": "4 Min" },
+        { "station": "New Delhi (NDLS)", "day": 2, "schArr": "18:14", "delay": "RIGHT TIME", "platform": "--" } ] },
+      "12004": { "status": "Running", "lastUpdated": "20-Dec-2026 17:58", "stops": [
+        { "station": "New Delhi (NDLS)", "day": 1, "schDep": "18:30", "delay": "RIGHT TIME", "platform": "PF 6" },
+        { "station": "Lucknow NR (LKO)", "day": 2, "schArr": "00:40", "delay": "RIGHT TIME" } ] },
+      "12230": { "status": "Running", "lastUpdated": "20-Dec-2026 17:55", "stops": [
+        { "station": "NDLS", "day": 1, "schDep": "18:45", "platform": "9" },
+        { "station": "LKO", "day": 2, "schArr": "02:10" } ] },
+      "12430": { "status": "Running", "lastUpdated": "20-Dec-2026 17:55", "stops": [
+        { "station": "NDLS", "day": 1, "schDep": "19:20", "platform": "--" },
+        { "station": "LKO", "day": 2, "schArr": "03:05" } ] }
+    } },
+    { "minute": 2, "runs": {
+      "12951": { "status": "Running", "lastUpdated": "20-Dec-2026 18:02", "stops": [
+        { "station": "Mumbai Central (MMCT)", "day": 1, "schDep": "17:00", "actDep": "17:02" },
+        { "station": "New Delhi (NDLS)", "day": 2, "schArr": "18:14", "delay": "RIGHT TIME", "platform": "PF 1" } ] }
+    } },
+    { "minute": 5, "runs": {
+      "12951": { "status": "Running", "lastUpdated": "20-Dec-2026 18:05", "stops": [
+        { "station": "Mumbai Central (MMCT)", "day": 1, "schDep": "17:00", "actDep": "17:02" },
+        { "station": "New Delhi (NDLS)", "day": 2, "schArr": "18:14", "delay": "Delayed by 0 Hr 4 Min", "platform": "PF 1" } ] }
+    } },
+    { "minute": 8, "runs": { "12951": "timeout" } },
+    { "minute": 13, "runs": {
+      "12951": { "status": "Running", "lastUpdated": "20-Dec-2026 18:13", "stops": [
+        { "station": "Mumbai Central (MMCT)", "day": 1, "schDep": "17:00", "actDep": "17:02" },
+        { "station": "New Delhi (NDLS)", "day": 2, "schArr": "18:14", "expArr": "18:33", "delay": "Delayed by 19 Min", "platform": "PF 1" } ] }
+    } },
+    { "minute": 31, "runs": {
+      "12004": { "status": "Running", "lastUpdated": "20-Dec-2026 18:31", "stops": [
+        { "station": "New Delhi (NDLS)", "day": 1, "schDep": "18:30", "actDep": "18:30", "delay": "RIGHT TIME", "platform": "6" },
+        { "station": "Lucknow NR (LKO)", "day": 2, "schArr": "00:40" } ] }
+    } },
+    { "minute": 34, "runs": {
+      "12951": { "status": "Running", "lastUpdated": "20-Dec-2026 18:34", "stops": [
+        { "station": "Mumbai Central (MMCT)", "day": 1, "schDep": "17:00", "actDep": "17:02" },
+        { "station": "New Delhi (NDLS)", "day": 2, "schArr": "18:14", "actArr": "18:33", "delay": "19 min", "platform": "1" } ] }
+    } }
+  ]
+}

@@ -5,9 +5,12 @@ import { AttributeType, BillingMode, StreamViewType, Table } from "aws-cdk-lib/a
 import { DynamoEventSource } from "aws-cdk-lib/aws-lambda-event-sources";
 import { FilterCriteria, FilterRule, Runtime, StartingPosition } from "aws-cdk-lib/aws-lambda";
 import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
+import { addTrainData } from "./trainData.js";
 
 const app = new App();
-const stack = new Stack(app, "MissedConnection");
+// `-c stage=yourname` deploys a separate copy for testing in a shared account
+const stage = app.node.tryGetContext("stage");
+const stack = new Stack(app, stage ? `MissedConnection-${stage}` : "MissedConnection");
 
 const table = new Table(stack, "Trips", {
   partitionKey: { name: "pk", type: AttributeType.STRING },
@@ -41,6 +44,8 @@ assessRisk.addEventSource(new DynamoEventSource(table, {
   bisectBatchOnError: true,
   retryAttempts: 5,
 }));
+
+addTrainData(stack, table); // Person 1: train data
 
 const api = new HttpApi(stack, "Api");
 api.addRoutes({

@@ -7,10 +7,16 @@
     "test": "vitest run",
     "demo:risk": "node --import tsx test/demo.ts",
     "synth": "cdk synth",
-    "deploy": "cdk deploy"
+    "deploy": "cdk deploy",
+    "demo:feed": "node --import tsx test/demo-feed.ts",
+    "feed:record": "node --import tsx scripts/record-feed.ts",
+    "feed:check": "node --import tsx scripts/check-live.ts",
+    "feed:dry-run": "node --import tsx scripts/dry-run.ts"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1192.0",
+    "@aws-sdk/client-scheduler": "^3.1194.0",
+    "@aws-sdk/client-secrets-manager": "^3.1194.0",
     "@aws-sdk/lib-dynamodb": "^3.1192.0"
   },
   "devDependencies": {
