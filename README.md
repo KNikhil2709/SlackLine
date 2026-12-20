@@ -377,8 +377,3 @@ any new alert together, with conditions on the trip, poll and previous state.
 It reads the latest snapshot when polls queue up. The Lambda's stream filter
 selects STATUS writes only. SNS delivery and the train feed are separate integrations.
 
-## Not done yet
-
-- notify Lambda and SNS email (Person 3)
-- Web form (Person 3)
-- No login or rate limit: do not share the API URL publicly
