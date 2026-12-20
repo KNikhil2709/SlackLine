@@ -1,9 +1,10 @@
 import { ConditionalCheckFailedException } from "@aws-sdk/client-dynamodb";
 import { GetCommand, DynamoDBDocumentClient, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { PublishCommand, SNSClient } from "@aws-sdk/client-sns";
+import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { handler } from "../services/notify/handler.js";
-import { buildMessage } from "../services/notify/message.js";
+import { buildEmail, buildMessage } from "../services/notify/message.js";
 
 process.env.TABLE_NAME = "trips";
 process.env.TOPIC_ARN = "arn:aws:sns:ap-south-1:1:alerts";
@@ -12,7 +13,7 @@ const legs = [
   { trainNo: "12951", from: "MMCT", to: "NDLS" },
   { trainNo: "12004", from: "NDLS", to: "LKO" },
 ];
-const meta = { pk: "TRIP#t1", sk: "META", userId: "u1", legs };
+const meta = { pk: "TRIP#t1", sk: "META", userId: "u1", email: "a@b.com", legs };
 const alertRow = {
   pk: "TRIP#t1", sk: "ALERT#t1:1", level: "AT_RISK", slackMinutes: 3,
   nextService: { trainNo: "12230", departs: "2026-12-20T18:45:00+05:30" },
@@ -27,13 +28,15 @@ let claimError: unknown;
 let publishError: unknown;
 const dbSend = vi.spyOn(DynamoDBDocumentClient.prototype, "send");
 const snsSend = vi.spyOn(SNSClient.prototype, "send");
+const sesSend = vi.spyOn(SESv2Client.prototype, "send");
 const markedSent = () => updates().some((u) => u.input.UpdateExpression?.includes("delivery = :sent"));
 const updates = () => dbSend.mock.calls.map(([c]) => c).filter((c) => c instanceof UpdateCommand) as UpdateCommand[];
 
 beforeEach(() => {
   rows = { META: meta, "ALERT#t1:1": { ...alertRow } };
   claimError = undefined; publishError = undefined;
-  dbSend.mockReset(); snsSend.mockReset();
+  dbSend.mockReset(); snsSend.mockReset(); sesSend.mockReset(); sesSend.mockResolvedValue({} as never);
+  delete process.env.SENDER_EMAIL; delete process.env.WEB_URL;
   dbSend.mockImplementation((async (cmd: unknown) => {
     if (cmd instanceof GetCommand) return { Item: rows[cmd.input.Key!.sk] };
     if (claimError && (cmd as UpdateCommand).input.UpdateExpression?.includes(":pending")) throw claimError;
@@ -107,5 +110,42 @@ describe("buildMessage", () => {
     const { subject } = buildMessage(alertRow as never, long);
     expect(subject).not.toMatch(/\n/);
     expect(subject.length).toBeLessThanOrEqual(100);
+  });
+});
+
+describe("SES mode", () => {
+  const sent = () => sesSend.mock.calls.map(([c]) => c).filter((c) => c instanceof SendEmailCommand) as SendEmailCommand[];
+  it("sends an HTML + text email to the trip's address and not through SNS", async () => {
+    process.env.SENDER_EMAIL = "me@x.com"; process.env.WEB_URL = "https://app.example.com/";
+    await run(record());
+    expect(published()).toHaveLength(0);
+    expect(sent()).toHaveLength(1);
+    const i = sent()[0].input;
+    expect(i.Destination?.ToAddresses).toEqual(["a@b.com"]);
+    expect(i.FromEmailAddress).toBe("SlackLine Alerts <me@x.com>");
+    expect(i.Content?.Simple?.Body?.Html?.Data).toContain("https://app.example.com/trip/t1");
+    expect(i.Content?.Simple?.Body?.Text?.Data).toContain("12230");
+    expect(markedSent()).toBe(true);
+  });
+  it("is retried, not marked SENT, when SES rejects", async () => {
+    process.env.SENDER_EMAIL = "me@x.com";
+    sesSend.mockRejectedValue(new Error("not verified"));
+    const res = await run(record());
+    expect(res.batchItemFailures).toHaveLength(1);
+    expect(markedSent()).toBe(false);
+  });
+});
+
+describe("buildEmail", () => {
+  it("escapes HTML in values and words MISSED differently", () => {
+    const e = buildEmail({ ...alertRow, level: "MISSED" } as never, [legs[0], { ...legs[1], trainNo: "<b>1</b>" }]);
+    expect(e.html).not.toContain("<b>1</b>");
+    expect(e.html).toContain("&lt;b&gt;1");
+    expect(e.html).toContain("likely missed");
+  });
+  it("shows the slack and the next train when at risk", () => {
+    const e = buildEmail(alertRow as never, legs);
+    expect(e.html).toContain("3 min");
+    expect(e.html).toContain("6:45 pm");
   });
 });

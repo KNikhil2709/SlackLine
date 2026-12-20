@@ -1,11 +1,13 @@
 import { ConditionalCheckFailedException, DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, GetCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { PublishCommand, SNSClient } from "@aws-sdk/client-sns";
+import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
 import type { DynamoDBBatchResponse, DynamoDBRecord, DynamoDBStreamEvent } from "aws-lambda";
-import { buildMessage } from "./message.js";
+import { buildEmail, buildMessage } from "./message.js";
 
 const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 const sns = new SNSClient({});
+const ses = new SESv2Client({});
 
 async function deliver(pk: string, sk: string) {
   const table = process.env.TABLE_NAME;
@@ -31,14 +33,29 @@ async function deliver(pk: string, sk: string) {
     throw e;
   }
 
-  const { subject, body } = buildMessage(alert.Item as never, meta.Item.legs);
-  await sns.send(new PublishCommand({
-    TopicArn: process.env.TOPIC_ARN,
-    Subject: subject,
-    Message: body,
-    // Each email address subscribes with a filter on userId, so people only get their own alerts
-    MessageAttributes: { userId: { DataType: "String", StringValue: String(meta.Item.userId) } },
-  }));
+  if (process.env.SENDER_EMAIL) {
+    // Branded HTML email through SES, sent straight to the address the trip was created with
+    const base = process.env.WEB_URL?.replace(/\/$/, "");
+    const tripUrl = base ? `${base}/trip/${String(pk).replace("TRIP#", "")}` : undefined;
+    const { subject, text, html } = buildEmail(alert.Item as never, meta.Item.legs, tripUrl);
+    await ses.send(new SendEmailCommand({
+      FromEmailAddress: `SlackLine Alerts <${process.env.SENDER_EMAIL}>`,
+      Destination: { ToAddresses: [String(meta.Item.email)] },
+      Content: { Simple: {
+        Subject: { Data: subject, Charset: "UTF-8" },
+        Body: { Text: { Data: text, Charset: "UTF-8" }, Html: { Data: html, Charset: "UTF-8" } },
+      } },
+    }));
+  } else {
+    const { subject, body } = buildMessage(alert.Item as never, meta.Item.legs);
+    await sns.send(new PublishCommand({
+      TopicArn: process.env.TOPIC_ARN,
+      Subject: subject,
+      Message: body,
+      // Each email address subscribes with a filter on userId, so people only get their own alerts
+      MessageAttributes: { userId: { DataType: "String", StringValue: String(meta.Item.userId) } },
+    }));
+  }
 
   await db.send(new UpdateCommand({
     TableName: table, Key: { pk, sk },

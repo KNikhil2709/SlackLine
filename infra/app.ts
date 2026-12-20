@@ -1,5 +1,5 @@
 import { App, CfnOutput, Duration, RemovalPolicy, Stack } from "aws-cdk-lib";
-import { HttpApi, HttpMethod } from "aws-cdk-lib/aws-apigatewayv2";
+import { CorsHttpMethod, HttpApi, HttpMethod } from "aws-cdk-lib/aws-apigatewayv2";
 import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
 import { AttributeType, BillingMode, StreamViewType, Table } from "aws-cdk-lib/aws-dynamodb";
 import { DynamoEventSource } from "aws-cdk-lib/aws-lambda-event-sources";
@@ -49,7 +49,16 @@ assessRisk.addEventSource(new DynamoEventSource(table, {
 addTrainData(stack, table); // Person 1: train data
 addNotify(stack, table, createTrip); // Person 3: alerts
 
-const api = new HttpApi(stack, "Api");
+// The web app calls this API from the browser, so it needs CORS. "*" is fine for a hackathon demo
+// (there are no cookies or logins). Before going public, list your real site's address instead.
+const api = new HttpApi(stack, "Api", {
+  corsPreflight: {
+    allowOrigins: ["*"],
+    allowMethods: [CorsHttpMethod.GET, CorsHttpMethod.POST, CorsHttpMethod.DELETE, CorsHttpMethod.OPTIONS],
+    allowHeaders: ["content-type"],
+    maxAge: Duration.days(1),
+  },
+});
 api.addRoutes({
   path: "/trips",
   methods: [HttpMethod.POST],
