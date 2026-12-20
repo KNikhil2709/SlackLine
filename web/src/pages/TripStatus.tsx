@@ -104,7 +104,7 @@ export default function TripStatus() {
         nav("/trips", { state: { cancelled: true } });
         return;
       }
-      setCancelError("Couldn't cancel right now. Your trip is still active. Try again.");
+      setCancelError(t("status.cancelErr"));
       setCancelling(false);
     }
   }
@@ -161,7 +161,7 @@ export default function TripStatus() {
           }
         />
 
-        <aside className="space-y-8" aria-label="Journey details">
+        <aside className="space-y-8" aria-label={t("status.details")}>
           <div className="rounded-md border border-line bg-surface p-6">
             <div className="eyebrow mb-5">{t("status.journey")}</div>
             <JourneyTimeline legs={trip.legs} level={level} />
@@ -169,8 +169,8 @@ export default function TripStatus() {
           <details className="group rounded-md border border-line bg-surface p-5">
             <summary className="cursor-pointer text-[1.02rem] font-semibold">{t("status.why")}</summary>
             <p className="mt-3 text-muted">{lv(level).explain}</p>
-            <p className="mt-3 text-muted">SlackLine compares when train 1 is expected at the change station with when train 2 leaves, then subtracts platform walking time and a safety margin when the data is old.</p>
-            <Link to="/how" className="mt-3 inline-block font-semibold">How it works →</Link>
+            <p className="mt-3 text-muted">{t("status.compare")}</p>
+            <Link to="/how" className="mt-3 inline-block font-semibold">{t("status.howLink")}</Link>
           </details>
         </aside>
       </div>

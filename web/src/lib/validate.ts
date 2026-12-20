@@ -18,21 +18,21 @@ const STATION = /^[A-Z]{1,5}$/;
 
 export function validateForm(v: FormValues, today = todayIST()): FormErrors {
   const e: FormErrors = {};
-  if (!EMAIL.test(v.email.trim())) e.email = "Enter a valid email address.";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date)) e.date = "Pick the date you travel.";
-  else if (v.date < today) e.date = "That date has already passed.";
+  if (!EMAIL.test(v.email.trim())) e.email = "err.email";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date)) e.date = "err.date";
+  else if (v.date < today) e.date = "err.past";
 
-  if (!TRAIN.test(v.train1.trim())) e.train1 = "Train numbers have 5 digits, like 12951.";
-  if (!STATION.test(v.from1.trim().toUpperCase())) e.from1 = "Use the station code, like MMCT.";
-  if (!STATION.test(v.to1.trim().toUpperCase())) e.to1 = "Use the station code, like NDLS.";
-  if (!TRAIN.test(v.train2.trim())) e.train2 = "Train numbers have 5 digits, like 12004.";
-  if (!STATION.test(v.to2.trim().toUpperCase())) e.to2 = "Use the station code, like LKO.";
+  if (!TRAIN.test(v.train1.trim())) e.train1 = "err.train1";
+  if (!STATION.test(v.from1.trim().toUpperCase())) e.from1 = "err.from1";
+  if (!STATION.test(v.to1.trim().toUpperCase())) e.to1 = "err.to1";
+  if (!TRAIN.test(v.train2.trim())) e.train2 = "err.train2";
+  if (!STATION.test(v.to2.trim().toUpperCase())) e.to2 = "err.to2";
 
   if (!e.from1 && !e.to1 && v.from1.trim().toUpperCase() === v.to1.trim().toUpperCase())
-    e.to1 = "Train 1 can't end where it starts.";
+    e.to1 = "err.loop1";
   if (!e.to1 && !e.to2 && v.to1.trim().toUpperCase() === v.to2.trim().toUpperCase())
-    e.to2 = "Train 2 can't end where you change trains.";
-  if (!e.train1 && !e.train2 && v.train1.trim() === v.train2.trim()) e.train2 = "That's the same train as Train 1.";
+    e.to2 = "err.loop2";
+  if (!e.train1 && !e.train2 && v.train1.trim() === v.train2.trim()) e.train2 = "err.same";
   return e;
 }
 

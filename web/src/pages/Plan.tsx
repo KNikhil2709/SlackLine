@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { JourneyTimeline } from "../components/JourneyTimeline";
 import { StationField } from "../components/StationField";
 import { useI18n } from "../i18n";
+import type { Key } from "../i18n/en";
 import { ApiError, createTrip } from "../lib/api";
 import { prettyDate, todayIST } from "../lib/format";
 import { maskEmail, rememberTrip } from "../lib/trips";
@@ -25,7 +26,7 @@ function Confirm({ email, result }: { email: string; result: CreateTripResult })
   ];
   return (
     <div className="mx-auto max-w-3xl px-5 pt-14">
-      <p className="eyebrow">Trip saved</p>
+      <p className="eyebrow">{t("plan.saved")}</p>
       <h1 className="display mt-4 text-[clamp(2.2rem,6vw,4rem)]">{needsConfirm ? t("confirm.title") : t("confirm.titleReady")}</h1>
       <p className="mt-5 text-lg">
         {needsConfirm ? (
@@ -60,7 +61,7 @@ function Confirm({ email, result }: { email: string; result: CreateTripResult })
 }
 
 export default function Plan() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [v, setV] = useState<FormValues>(EMPTY);
   const [touched, setTouched] = useState<Partial<Record<keyof FormValues, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -97,10 +98,10 @@ export default function Plan() {
     } catch (err) {
       setApiError(
         err instanceof ApiError && err.status === 0
-          ? "We couldn't reach SlackLine. Check your connection and try again."
+          ? t("plan.errNet")
           : err instanceof ApiError
             ? err.message
-            : "Something went wrong. Please try again.",
+            : t("plan.errAny"),
       );
     } finally {
       setBusy(false);
@@ -116,25 +117,25 @@ export default function Plan() {
 
   return (
     <div className="mx-auto max-w-6xl px-5 pt-14">
-      <p className="eyebrow">Step 1 of 2</p>
+      <p className="eyebrow">{t("plan.step")}</p>
       <h1 className="display mt-4 text-[clamp(2.4rem,6vw,4.2rem)]">{t("plan.title")}</h1>
       <p className="mt-4 max-w-[36rem] text-muted">{t("plan.sub")}</p>
 
       <div className="mt-12 grid gap-14 lg:grid-cols-[1.35fr_1fr]">
         <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-10">
           <fieldset className="grid gap-6 border-0 p-0 sm:grid-cols-2">
-            <legend className="sr-only">Contact and date</legend>
+            <legend className="sr-only">{t("plan.legend")}</legend>
             <div>
               <label htmlFor="email" className="field-label">{t("plan.email")}</label>
               <input id="email" name="email" type="email" inputMode="email" autoComplete="email" className="field" value={v.email}
                 onChange={(e) => set("email")(e.target.value)} onBlur={blur("email")} aria-invalid={shown.email ? true : undefined} aria-describedby="email-msg" />
-              <div id="email-msg">{shown.email ? <p className="field-error">{shown.email}</p> : <p className="field-hint">{t("plan.emailHint")}</p>}</div>
+              <div id="email-msg">{shown.email ? <p className="field-error">{t(shown.email as Key)}</p> : <p className="field-hint">{t("plan.emailHint")}</p>}</div>
             </div>
             <div>
               <label htmlFor="date" className="field-label">{t("plan.date")}</label>
               <input id="date" name="date" type="date" min={todayIST()} className="field" value={v.date}
                 onChange={(e) => set("date")(e.target.value)} onBlur={blur("date")} aria-invalid={shown.date ? true : undefined} aria-describedby="date-msg" />
-              <div id="date-msg">{shown.date ? <p className="field-error">{shown.date}</p> : v.date ? <p className="field-hint">{prettyDate(v.date)}, India time</p> : null}</div>
+              <div id="date-msg">{shown.date ? <p className="field-error">{t(shown.date as Key)}</p> : v.date ? <p className="field-hint">{t("plan.indiaTime", { date: prettyDate(v.date, lang.code) })}</p> : null}</div>
             </div>
           </fieldset>
 
@@ -146,7 +147,7 @@ export default function Plan() {
                 <label htmlFor="train1" className="field-label">{t("plan.train")}</label>
                 <input id="train1" name="train1" className="field code" inputMode="numeric" autoComplete="off" placeholder="12951" value={v.train1}
                   onChange={(e) => set("train1")(digits(e.target.value))} onBlur={blur("train1")} aria-invalid={shown.train1 ? true : undefined} aria-describedby="train1-msg" />
-                <div id="train1-msg">{shown.train1 && <p className="field-error">{shown.train1}</p>}</div>
+                <div id="train1-msg">{shown.train1 && <p className="field-error">{t(shown.train1 as Key)}</p>}</div>
               </div>
               <div data-field="from1"><StationField label={t("plan.from")} placeholder="MMCT" value={v.from1} onChange={set("from1")} onBlur={blur("from1")} error={shown.from1} /></div>
               <div data-field="to1"><StationField label={t("plan.to")} placeholder="NDLS" value={v.to1} onChange={set("to1")} onBlur={blur("to1")} error={shown.to1} /></div>
@@ -171,12 +172,12 @@ export default function Plan() {
                 <label htmlFor="train2" className="field-label">{t("plan.train")}</label>
                 <input id="train2" name="train2" className="field code" inputMode="numeric" autoComplete="off" placeholder="12004" value={v.train2}
                   onChange={(e) => set("train2")(digits(e.target.value))} onBlur={blur("train2")} aria-invalid={shown.train2 ? true : undefined} aria-describedby="train2-msg" />
-                <div id="train2-msg">{shown.train2 && <p className="field-error">{shown.train2}</p>}</div>
+                <div id="train2-msg">{shown.train2 && <p className="field-error">{t(shown.train2 as Key)}</p>}</div>
               </div>
               <div>
                 <span className="field-label">{t("plan.from")}</span>
                 <div className="field code flex items-center opacity-80" aria-label={`Boards at ${v.to1 || "the change station"}`}>{v.to1 || "···"}</div>
-                <p className="field-hint">Same as where Train 1 ends</p>
+                <p className="field-hint">{t("plan.sameAs")}</p>
               </div>
               <div data-field="to2"><StationField label={t("plan.to")} placeholder="LKO" value={v.to2} onChange={set("to2")} onBlur={blur("to2")} error={shown.to2} /></div>
             </div>
@@ -192,11 +193,11 @@ export default function Plan() {
           </div>
         </form>
 
-        <aside className="lg:sticky lg:top-8 lg:self-start" aria-label="Journey preview">
+        <aside className="lg:sticky lg:top-8 lg:self-start" aria-label={t("plan.preview")}>
           <div className="rounded-md border border-line bg-surface p-6">
-            <div className="eyebrow mb-5">Your journey{v.date ? ` · ${prettyDate(v.date)}` : ""}</div>
+            <div className="eyebrow mb-5">{t("status.journey")}{v.date ? ` · ${prettyDate(v.date, lang.code)}` : ""}</div>
             <JourneyTimeline legs={previewLegs} />
-            <p className="mt-5 border-t border-dashed border-line pt-4 text-sm text-muted">SlackLine watches the change at <span className="code">{v.to1 || "···"}</span>. That's the part that can go wrong.</p>
+            <p className="mt-5 border-t border-dashed border-line pt-4 text-sm text-muted">{t("plan.watches")} <span className="code">{v.to1 || "···"}</span>{t("plan.watches2")}</p>
           </div>
         </aside>
       </div>

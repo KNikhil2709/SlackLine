@@ -46,7 +46,7 @@ export default function MyTrips() {
         <Link to="/plan" className="btn btn-primary btn-small"><Plus size={18} aria-hidden /> {t("nav.cta")}</Link>
       </div>
 
-      {cancelled && <p role="status" className="mt-8 border-l-4 border-safe bg-surface p-4 font-medium">Trip cancelled. SlackLine has stopped watching it.</p>}
+      {cancelled && <p role="status" className="mt-8 border-l-4 border-safe bg-surface p-4 font-medium">{t("trips.cancelled")}</p>}
 
       {rows.length === 0 ? (
         <div className="mt-14 border-t-2 border-dashed border-line pt-12">

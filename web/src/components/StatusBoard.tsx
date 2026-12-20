@@ -3,7 +3,9 @@ import type { ReactNode } from "react";
 import { humanMinutes, istTime, minutesUntil } from "../lib/format";
 import type { NextService, RiskLevel } from "../lib/types";
 import { useI18n } from "../i18n";
+import { en } from "../i18n/en";
 import { useNow } from "./hooks";
+import { ListenButton } from "./ListenButton";
 import { SlackGauge } from "./SlackGauge";
 
 const ICON = { OK: CheckCircle2, AT_RISK: AlertTriangle, MISSED: XOctagon, UNKNOWN: CircleHelp } as const;
@@ -82,6 +84,12 @@ export function StatusBoard({ level, slack, next, demo, meta, footer }: Props) {
         </div>
         <p className="mt-4 max-w-[34rem] text-[1.08rem] text-board-ink/90">{m.explain}</p>
       </div>
+      <ListenButton className="mt-5" parts={[
+        { key: "say.status", vars: { label: m.label, explain: m.explain },
+          enVars: { label: en[`lvl.${level}.label`], explain: en[`lvl.${level}.explain`] } },
+        ...(slack === null ? [] : [{ key: "say.slack" as const, vars: { n: slack } }]),
+        ...(next ? [{ key: "say.next" as const, vars: { train: next.trainNo, time: demo ? next.departs : istTime(next.departs) } }] : []),
+      ]} />
 
       <div className="board-row mt-7 pt-5">
         <div className="eyebrow !text-board-muted">{t("status.slack")}</div>

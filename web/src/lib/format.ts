@@ -11,9 +11,15 @@ export const istTime = (iso: string | Date) => {
 export const istTimeSec = (d: Date) => timeSec.format(d);
 
 /** "Sun, 20 Dec" from a YYYY-MM-DD string, without time-zone drift. */
-export const prettyDate = (ymd: string) => {
+export const prettyDate = (ymd: string, lang = "en") => {
   const d = new Date(`${ymd}T12:00:00+05:30`);
-  return Number.isNaN(d.getTime()) ? ymd : day.format(d);
+  if (Number.isNaN(d.getTime())) return ymd;
+  if (lang === "en") return day.format(d);
+  try {
+    return new Intl.DateTimeFormat(`${lang}-IN`, { timeZone: TZ, weekday: "short", day: "numeric", month: "short" }).format(d);
+  } catch {
+    return day.format(d);
+  }
 };
 
 /** Today's date in India as YYYY-MM-DD. */
