@@ -11,7 +11,8 @@
     "demo:feed": "node --import tsx test/demo-feed.ts",
     "feed:record": "node --import tsx scripts/record-feed.ts",
     "feed:check": "node --import tsx scripts/check-live.ts",
-    "feed:dry-run": "node --import tsx scripts/dry-run.ts"
+    "feed:dry-run": "node --import tsx scripts/dry-run.ts",
+    "build:web": "npm --prefix web ci && npm --prefix web run build"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1192.0",

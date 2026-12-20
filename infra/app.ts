@@ -7,6 +7,7 @@ import { FilterCriteria, FilterRule, Runtime, StartingPosition } from "aws-cdk-l
 import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
 import { addNotify } from "./notify.js";
 import { addTrainData } from "./trainData.js";
+import { addWeb } from "./web.js";
 
 const app = new App();
 // `-c stage=yourname` deploys a separate copy for testing in a shared account
@@ -47,7 +48,7 @@ assessRisk.addEventSource(new DynamoEventSource(table, {
 }));
 
 addTrainData(stack, table); // Person 1: train data
-addNotify(stack, table, createTrip); // Person 3: alerts
+const { notify } = addNotify(stack, table, createTrip); // Person 3: alerts
 
 // The web app calls this API from the browser, so it needs CORS. "*" is fine for a hackathon demo
 // (there are no cookies or logins). Before going public, list your real site's address instead.
@@ -78,3 +79,7 @@ api.addRoutes({
 });
 
 new CfnOutput(stack, "ApiUrl", { value: api.apiEndpoint });
+
+// Person 3: the website. Served from CloudFront, which also forwards /api/* to the API above.
+const site = addWeb(stack, api);
+if (site) notify.addEnvironment("WEB_URL", `https://${site.distributionDomainName}`); // link in alert emails
