@@ -1,7 +1,9 @@
+import { useI18n } from "../i18n";
 import { POLICY } from "../lib/slack";
 
 /** How SlackLine treats the age of a train update. Matches the risk engine's current rules. */
 export function DataAge() {
+  const { t } = useI18n();
   const seg = (w: string, color: string, title: string, body: string) => (
     <div style={{ width: w }} className="min-w-0">
       <div className="h-3.5" style={{ background: color }} />
@@ -11,11 +13,11 @@ export function DataAge() {
   );
   return (
     <div>
-      <div className="eyebrow mb-3">Age of the latest update →</div>
+      <div className="eyebrow mb-3">{t("age.title")}</div>
       <div className="flex gap-1">
-        {seg("22%", "var(--safe)", `0–${POLICY.staleAfterMin} min`, "Fresh. Used as is.")}
-        {seg("44%", "var(--amber)", `${POLICY.staleAfterMin}–${POLICY.unknownAfterMin} min`, `Ageing. Adds a ${POLICY.staleMargin}-minute safety margin.`)}
-        {seg("34%", "var(--unknown)", `over ${POLICY.unknownAfterMin} min`, "Too old. SlackLine says UNKNOWN.")}
+        {seg("22%", "var(--safe)", `0–${POLICY.staleAfterMin} min`, t("age.fresh"))}
+        {seg("44%", "var(--amber)", `${POLICY.staleAfterMin}–${POLICY.unknownAfterMin} min`, t("age.ageing", { n: POLICY.staleMargin }))}
+        {seg("34%", "var(--unknown)", t("age.over", { n: POLICY.unknownAfterMin }), t("age.old"))}
       </div>
     </div>
   );

@@ -1,9 +1,12 @@
+import { TrainFront } from "lucide-react";
+import { nativeName } from "../lib/stationNames";
 import { stationName } from "../lib/stations";
 import type { Leg, RiskLevel } from "../lib/types";
 import { useI18n } from "../i18n";
 
 function Station({ code, big, label }: { code: string; big?: boolean; label?: string }) {
-  const name = stationName(code);
+  const { lang } = useI18n();
+  const name = nativeName(code, lang.script) ?? stationName(code);
   return (
     <div className="min-w-0">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
@@ -37,7 +40,7 @@ export function JourneyTimeline({ legs, level }: { legs: Leg[]; level?: RiskLeve
       <li className="grid grid-cols-[28px_1fr] gap-x-4" aria-hidden={false}>
         <div className="rail mx-auto min-h-[78px]" data-active="true" style={{ ["--lv" as string]: "var(--forest)" }} />
         <div className="flex items-center py-3">
-          <span className="code rounded-sm border border-line bg-surface px-2 py-1 text-[0.8rem]">TRAIN {a.trainNo}</span>
+          <span className="code rounded-sm border border-line bg-surface px-2 py-1 text-[0.8rem]"><TrainFront size={14} aria-label={t("plan.train")} className="me-1 inline align-[-2px]" />{a.trainNo}</span>
         </div>
       </li>
       <li className="grid grid-cols-[28px_1fr] gap-x-4">
@@ -47,7 +50,7 @@ export function JourneyTimeline({ legs, level }: { legs: Leg[]; level?: RiskLeve
       <li className="grid grid-cols-[28px_1fr] gap-x-4">
         <div className="rail mx-auto min-h-[78px]" data-active="true" />
         <div className="flex items-center py-3">
-          <span className="code rounded-sm border border-line bg-surface px-2 py-1 text-[0.8rem]">TRAIN {b.trainNo}</span>
+          <span className="code rounded-sm border border-line bg-surface px-2 py-1 text-[0.8rem]"><TrainFront size={14} aria-label={t("plan.train")} className="me-1 inline align-[-2px]" />{b.trainNo}</span>
         </div>
       </li>
       <li className="grid grid-cols-[28px_1fr] gap-x-4">

@@ -1,12 +1,14 @@
+import { useI18n } from "../i18n";
 const MIN = -15;
 const MAX = 15;
 
 /** Where the time to spare sits: no time, tight, or comfortable. */
 export function SlackGauge({ slack }: { slack: number | null }) {
+  const { t } = useI18n();
   const pct = (m: number) => ((Math.min(Math.max(m, MIN), MAX) - MIN) / (MAX - MIN)) * 100;
   return (
     <div className="mt-4">
-      <div className="relative h-3.5 overflow-hidden rounded-sm" role="img" aria-label={slack === null ? "No reading" : `${slack} minutes to spare`}>
+      <div className="relative h-3.5 overflow-hidden rounded-sm" role="img" aria-label={slack === null ? t("gauge.none") : t("gauge.spare", { n: slack })}>
         <div className="absolute inset-y-0 left-0" style={{ width: `${pct(0)}%`, background: "color-mix(in srgb, var(--red) 55%, transparent)" }} />
         <div className="absolute inset-y-0" style={{ left: `${pct(0)}%`, width: `${pct(5) - pct(0)}%`, background: "color-mix(in srgb, var(--amber) 60%, transparent)" }} />
         <div className="absolute inset-y-0 right-0" style={{ left: `${pct(5)}%`, background: "color-mix(in srgb, var(--safe) 55%, transparent)" }} />

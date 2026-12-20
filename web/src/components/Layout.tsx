@@ -2,6 +2,7 @@ import { Menu, Moon, Sun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useI18n } from "../i18n";
+import { LanguagePicker } from "./LanguagePicker";
 import { Logo } from "./Logo";
 
 function useTheme() {
@@ -21,7 +22,7 @@ const link = "rounded px-3 py-2 text-[0.98rem] font-medium no-underline hover:bg
 const active = "underline decoration-[var(--amber)] decoration-[3px] underline-offset-[10px]";
 
 export function Layout() {
-  const { t, toggle: toggleLang } = useI18n();
+  const { t } = useI18n();
   const { theme, toggle: toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const loc = useLocation();
@@ -40,15 +41,13 @@ export function Layout() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-board focus:px-4 focus:py-2 focus:text-board-ink">Skip to content</a>
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-board focus:px-4 focus:py-2 focus:text-board-ink">{t("nav.skip")}</a>
       <header className="border-b border-line">
         <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-4 px-5">
           <Logo />
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Main">{nav}</nav>
+          <nav className="hidden items-center gap-1 md:flex" aria-label={t("nav.main")}>{nav}</nav>
           <div className="flex items-center gap-1.5">
-            <button type="button" onClick={toggleLang} className="code h-11 rounded px-3 text-sm font-medium hover:bg-fog" lang={t("lang.toggle") === "English" ? "en" : "hi"}>
-              {t("lang.toggle")}
-            </button>
+            <LanguagePicker />
             <button type="button" onClick={toggleTheme} aria-label={t("theme.toggle")} className="grid h-11 w-11 place-items-center rounded hover:bg-fog">
               {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
             </button>
@@ -59,7 +58,7 @@ export function Layout() {
           </div>
         </div>
         {open && (
-          <nav id="mobile-nav" className="border-t border-line px-5 pb-5 pt-3 md:hidden" aria-label="Main">
+          <nav id="mobile-nav" className="border-t border-line px-5 pb-5 pt-3 md:hidden" aria-label={t("nav.main")}>
             <div className="flex flex-col gap-1 text-lg [&_a]:py-3">{nav}</div>
             <Link to="/plan" className="btn btn-primary mt-3 w-full">{t("nav.cta")}</Link>
           </nav>

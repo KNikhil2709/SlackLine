@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { DataAge } from "../components/DataAge";
 import { SlackExplainer } from "../components/SlackExplainer";
-import { LEVELS } from "../lib/levels";
+import { useI18n } from "../i18n";
 import type { RiskLevel } from "../lib/types";
 
 const WALK = [
@@ -32,6 +32,7 @@ function Section({ n, title, open, children }: { n: string; title: string; open?
 }
 
 export default function How() {
+  const { level } = useI18n();
   return (
     <div className="mx-auto max-w-4xl px-5 pt-14">
       <p className="eyebrow">How SlackLine decides</p>
@@ -68,7 +69,7 @@ export default function How() {
               <li key={l} data-level={l} className="grid grid-cols-[1.2rem_1fr] gap-x-4 border-b border-dashed border-line py-5">
                 <span className="lamp mt-2" />
                 <div>
-                  <div className="code font-medium tracking-[0.1em]">{LEVELS[l].word}</div>
+                  <div className="code font-medium tracking-[0.1em]">{level(l).word}</div>
                   <p className="mt-1 text-muted">{WHEN[l]}</p>
                 </div>
               </li>
